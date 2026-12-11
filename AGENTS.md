@@ -7,3 +7,5 @@
 - Premium UI ve animasyonlara odaklan. MASTER_SPEC.md, DESIGN_SPEC.md ve TEST_REPORT.md dosyalarını kullan.
 - Gerçek kişisel içerikleri Git'e ekleme. CONTENT_DIR ve volume üzerinden yükle.
 - Production deployment için kullanıcı onayı bekle.
+
+- Phase 2 skill kaynakları, doğrulama ve sahne eşlemesi için SKILLS_REPORT.md dosyasını kullan.
