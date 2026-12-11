@@ -124,6 +124,10 @@ export function Cake({
 }) {
   return (
     <>
+      <div
+        className={`cake-atmosphere${lit ? "" : " cake-atmosphere--dim"}`}
+        aria-hidden="true"
+      />
       <div className="cake-copy">
         <h1 className="display" data-reveal>
           {lines[0]}
@@ -209,20 +213,21 @@ export function Envelope({
       <p className="support" data-reveal>
         {lines[1]}
       </p>
-      <div
-        className={`envelope${open ? " envelope--open" : ""}`}
-        data-scene-art
-        aria-hidden="true"
-      >
-        <div className="envelope__insert" />
-        <div className="envelope__front" />
-        <div className="envelope__flap">
-          <div className="seal">☾</div>
+      <div className={`letter-delivery${open ? " letter-delivery--open" : ""}`}>
+        <div
+          className={`envelope${open ? " envelope--open" : ""}`}
+          data-scene-art
+          aria-hidden="true"
+        >
+          <div className="envelope__insert" />
+          <div className="envelope__front" />
+          <div className="envelope__flap">
+            <div className="seal">☾</div>
+          </div>
         </div>
+        {open && <Letter />}
       </div>
-      {open ? (
-        <Letter />
-      ) : (
+      {!open && (
         <button className="action action--primary" onClick={onOpen}>
           Zarfı aç <span aria-hidden="true">→</span>
         </button>

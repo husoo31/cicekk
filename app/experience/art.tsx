@@ -65,10 +65,11 @@ export function Celebration({ final = false }: { final?: boolean }) {
             className={i % 3 === 0 ? "petal" : "confetti"}
             style={
               {
-                "--dx": `${Math.cos(angle) * distance * 1.9}px`,
+                "--dx": `${Math.cos(angle) * distance * (final ? 1 : 1.9)}px`,
                 "--dy": `${Math.sin(angle) * distance - 60}px`,
                 "--rotation": `${i * 47}deg`,
-                "--delay": `${(i % 7) * 0.035}s`,
+                "--delay": `${(i % 7) * 0.035 + (final ? 0.17 : 0.24)}s`,
+                "--burst-x": i % 2 === 0 ? "8%" : "92%",
               } as CSSProperties
             }
           />
