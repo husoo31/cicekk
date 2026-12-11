@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
 import { Celebration, Flourish, Moon } from "./art"
+import { Kokina } from "./kokina"
 
 export function Opening({ lines }: { lines: string[] }) {
   return (
@@ -240,9 +241,7 @@ export function Finale({ lines }: { lines: string[] }) {
   return (
     <div className="finale">
       <Celebration final />
-      <div data-scene-art>
-        <Moon small />
-      </div>
+      <Kokina />
       <h1 className="display" data-reveal>
         {lines[0]}
       </h1>

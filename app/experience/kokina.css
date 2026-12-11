@@ -1,0 +1,127 @@
+.kokina {
+  --kokina-height: clamp(140px, 29svh, 255px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(100%, 360px);
+  height: var(--kokina-height);
+}
+
+.kokina::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -22% -5% -7%;
+  background: radial-gradient(ellipse at 51% 42%, #7c34474d, transparent 65%);
+}
+
+.kokina__moon {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: clamp(0px, 5vw, 35px);
+  inset-block-start: 0;
+  opacity: 0.48;
+}
+
+.kokina__moon .moonplate {
+  width: clamp(77px, 25vw, 121px);
+}
+
+.kokina__plant {
+  position: relative;
+  width: calc(var(--kokina-height) * 0.791);
+  height: var(--kokina-height);
+  transform-origin: 50% 100%;
+  animation: kokina-settle 2.5s var(--ease) both;
+}
+
+.kokina__plant img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 12px #09060c9c);
+  -webkit-mask-image: linear-gradient(to top, #000 0% 46%, transparent 56%);
+  mask-image: linear-gradient(to top, #000 0% 46%, transparent 56%);
+  -webkit-mask-size: 100% 240%;
+  mask-size: 100% 240%;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: kokina-grow 2.45s cubic-bezier(0.5, 0.13, 0.3, 1) 0.1s both;
+}
+
+.kokina__spark {
+  position: absolute;
+  pointer-events: none;
+  width: 19px;
+  aspect-ratio: 1;
+  left: var(--spark-x);
+  top: var(--spark-y);
+  background: radial-gradient(
+    circle,
+    #ffd8b9a6,
+    #df626143 21%,
+    transparent 64%
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: kokina-gleam 0.66s ease-out var(--spark-delay) both;
+}
+
+.kokina__spark--top {
+  --spark-x: 51%;
+  --spark-y: 21%;
+  --spark-delay: 2.04s;
+}
+
+.kokina__spark--left {
+  --spark-x: 29%;
+  --spark-y: 37%;
+  --spark-delay: 1.82s;
+}
+
+.kokina__spark--right {
+  --spark-x: 66%;
+  --spark-y: 54%;
+  --spark-delay: 1.6s;
+}
+
+@keyframes kokina-grow {
+  0% {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+  28% {
+    -webkit-mask-position: 0 35%;
+    mask-position: 0 35%;
+  }
+  68% {
+    -webkit-mask-position: 0 75%;
+    mask-position: 0 75%;
+  }
+  100% {
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+  }
+}
+
+@keyframes kokina-settle {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes kokina-gleam {
+  44% {
+    opacity: 0.87;
+  }
+  100% {
+    opacity: 0;
+  }
+}
