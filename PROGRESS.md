@@ -1,4 +1,6 @@
-# Phase 1 ilerleme
+# Hilalimm ilerleme
+
+## Phase 1
 
 ## Tamamlandı
 
@@ -14,9 +16,9 @@
 - Sunucunun `Date.now()` değeri yetkilidir. İstemci son ölçüm ve `performance.now()` ile kapanışı uygular. Test saatinin yüklenmesi Playwright sunucu süreciyle sınırlıdır.
 - Genel metin şablonu `defaults/` altında. Runtime içerik dizini Git ve Docker bağlamı dışında tutulur.
 
-## Phase 2 ve bilinen sınırlamalar
+## Phase 1 devir notları
 
-- Premium mobil tasarım ve animasyonlar yerelde uygulanacak. Gerçek 3–4 fotoğraf, değiştirilmemiş UTF-8 mektup ve kullanım hakkı olan MP3 kullanıcı tarafından eklenecek.
+- Gerçek 3–4 fotoğraf, değiştirilmemiş UTF-8 mektup ve kullanım hakkı olan MP3 kullanıcı tarafından eklenecek.
 - Gerçek iOS Safari, tarayıcı askıya alma ve gerçek medya doğrulaması bekliyor.
 - Coolify, DNS ve HTTPS kontrolü production deployment onayından sonra yapılacak.
 - Ayrıntılı doğrulama [TEST_REPORT.md](TEST_REPORT.md) dosyasında.
@@ -24,3 +26,9 @@
 ## Son doğrulama
 
 TypeScript, lint, Next.js production build ve 21 Playwright testi geçti. Docker imajı UID 1000 ile çalıştı. Health endpoint'i 200, açılış öncesi mektup isteği 403 ve aktif test penceresinde volume üzerinden mektup yanıtı 200 döndü. Bulut kurulum ve başlangıç talimatları ortam taslağına kaydedildi.
+
+## Phase 2
+
+Sekiz sahnenin görünümleri ve animasyonları uygulandı. Mobil ve masaüstü çekimleri üzerinden iki görsel iyileştirme turu yapıldı. Orijinal pasta portresi yerel WebP olarak eklenirken kişisel medya mevcut korumalı içerik akışında tutuldu. Sahne, saat ve güvenlik doğrulaması için [TEST_REPORT.md](TEST_REPORT.md), görsel kararlar ve saha kontrolleri için [DESIGN_REPORT.md](DESIGN_REPORT.md) kaynak alınır.
+
+Son hazırlık, gerçek fotoğraflar ve UTF-8 mektubu volume’a eklemeyi, MP3 kullanım hakkını doğrulamayı ve fiziksel iOS/Android cihazlarda son kontrolü içerir. Canlı ortam değişiklikleri kullanıcı onayından sonra yapılır.

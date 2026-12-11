@@ -15,10 +15,21 @@ export default defineConfig({
     viewport: { width: 320, height: 650 },
     hasTouch: true,
     timezoneId: "America/Los_Angeles",
-    launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
-    },
   },
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        browserName: "chromium",
+        launchOptions: {
+          executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+        },
+      },
+    },
+    ...(process.env.HILALIMM_WEBKIT === "1"
+      ? [{ name: "webkit", use: { browserName: "webkit" as const } }]
+      : []),
+  ],
   webServer: {
     command: "next start -H 127.0.0.1 -p 3417",
     url: "http://127.0.0.1:3417/api/health",

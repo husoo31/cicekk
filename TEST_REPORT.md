@@ -51,3 +51,21 @@ Codex Cloud, Node 24.22.3, Chromium headless ve Playwright. Test saati test runn
 | Docker multi-stage build | PASS, Cloud CA BuildKit secret üzerinden okundu |
 | Docker başlangıç, UID 1000 ve health | PASS, health 200 ve açılış öncesi mektup 403 |
 | Docker `/data` volume üzerinden mektup | PASS, yerel ACTIVE penceresinde 200 ve tam gövde |
+
+## Phase 2 tekrar doğrulama
+
+| Kontrol | Sonuç |
+| --- | --- |
+| Phase 1 regresyonları | PASS, 21/21 Chromium |
+| Phase 2 yeni kontroller | PASS, 11/11 Chromium |
+| 320×568, 360×800, 375×812, 390×844, 393×852, 412×915, 430×932, 480×960, tablet 768×1024, masaüstü 1440×900 | PASS, her ölçüde sekiz sahne ve açık mektup, yatay taşma ve 44 px hedef kontrolleri |
+| Galeri portre/yatay/kare yer tutucuları, yön gezinme ve oran koruma | PASS |
+| Mum, duman/yinelenen etkileşim, mektup, son cümle, yeniden başlatma, reduced motion ve kilitlenme | PASS |
+| TypeScript, lint, production build ve Docker build | PASS |
+| Docker yerel smoke | PASS, health 200, açılış öncesi mektup 403, pasta varlığı 200 |
+| Lighthouse 13.8.0 mobil laboratuvar | PASS, geri sayım 92 ve açılış 89 performans, her ikisi 100 erişilebilirlik. LCP 3.30 sn ve 3.61 sn. |
+| WebKit | NOT TESTED, resmî tarayıcı indirmesi ve konteyner katmanları Cloud ağ politikasında 403 |
+| iOS/Android fiziksel cihaz, uygulama içi tarayıcı, gerçek cihaz kare hızı | NOT TESTED |
+| Gerçek fotoğraf/metin/MP3, Coolify ve canlı HTTPS | NOT TESTED |
+
+Phase 1 davranış beklentileri korundu. Ardışık gezinme kontrolleri tamamlanmış sahne geçişini, ses testi ise 200 ms azaltmanın bitmesini bekleyecek şekilde güncellendi. Chromium viewport çekimleri ve iki inceleme turu [tasarım raporunda](DESIGN_REPORT.md).

@@ -1,6 +1,6 @@
 # Hilalimm
 
-Hilal için Hüseyin'den Türkçe doğum günü deneyimi. Phase 1, işlevsel mobil arayüz ve sunucu altyapısını içerir.
+Hilal için Hüseyin'den Türkçe doğum günü deneyimi. Mobil öncelikli sekiz sinematik sahne, mevcut sunucu erişim penceresine bağlanır. [Tasarım ve doğrulama raporu](DESIGN_REPORT.md).
 
 ## Yerel kurulum
 
@@ -21,7 +21,7 @@ npx playwright install chromium
 npm test
 ```
 
-Playwright production derlemesini yerelde 3417 portunda çalıştırır. Mevcut Chromium için `PLAYWRIGHT_CHROMIUM_EXECUTABLE` ile tam yolu verin. Testler ayrı geçici dizin ve yalnızca test sunucusuna yüklenen saat modülü kullanır. Production saati sistem UTC epoch değerinden gelir.
+Playwright production derlemesini yerelde 3417 portunda çalıştırır. Tüm viewport çekimlerini üretmek için `HILALIMM_CAPTURE=/tmp/hilalimm-shots npm test -- tests/phase2.spec.ts` kullanın. WebKit kuruluysa `HILALIMM_WEBKIT=1 npm test -- --project webkit` ile aynı akışı çalıştırın. Mevcut Chromium için `PLAYWRIGHT_CHROMIUM_EXECUTABLE` ile tam yolu verin. Testler ayrı geçici dizin ve yalnızca test sunucusuna yüklenen saat modülü kullanır. Production saati sistem UTC epoch değerinden gelir.
 
 ## İçerik
 
@@ -64,4 +64,4 @@ Cloud Docker build, ortam proxy sertifikası gerektiğinde `--secret id=proxy_ca
 
 ## Gizlilik ve sınırlamalar
 
-ACTIVE sırasında bağlantıyı bilen herkes içeriğe erişebilir. Şifresiz erişim kimlik doğrulaması sağlamaz. Önceden alınan yanıtlar, ekran görüntüleri, açık indirmeler veya kaydedilmiş içerik geri alınamaz. Uygulama yeni istekleri sunucuda kontrol eder ve açık deneyimi tarayıcıda kapatır. Bir cihaz tarayıcıyı askıya aldığında temizleme kodu ilk çalıştırılabildiği anda uygulanır. Time API aralıklarla ve odak bağlantısı geri geldiğinde tekrar doğrulanır. iOS Safari cihaz sesini işletim sistemi üzerinden yönetebilir. Mektup sahnesindeki programatik ses azaltma tarayıcı desteğine bağlıdır.
+ACTIVE sırasında bağlantıyı bilen herkes içeriğe erişebilir. Şifresiz erişim kimlik doğrulaması sağlamaz. Önceden alınan yanıtlar, ekran görüntüleri, açık indirmeler veya kaydedilmiş içerik geri alınamaz. Uygulama yeni istekleri sunucuda kontrol eder ve açık deneyimi tarayıcıda kapatır. Bir cihaz tarayıcıyı askıya aldığında temizleme kodu ilk çalıştırılabildiği anda uygulanır. Time API aralıklarla ve odak bağlantısı geri geldiğinde tekrar doğrulanır. iOS Safari cihaz sesini işletim sistemi üzerinden yönetebilir. Mektup açıldığında programatik ses azaltma tarayıcı desteğine bağlıdır. Animasyonlar azaltılmış hareket tercihini, yavaş güncelleme özelliğini ve sekme görünürlüğünü izler.

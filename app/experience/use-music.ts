@@ -19,7 +19,31 @@ export function useMusic(quiet: boolean) {
     }
   }, [])
   useEffect(() => {
-    if (audio.current) audio.current.volume = quiet ? 0.25 : 1
+    const element = audio.current
+    if (!element) return
+    const target = quiet ? 0.25 : 1
+    const origin = element.volume
+    if (origin === target) return
+    if (
+      element.paused ||
+      document.hidden ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      element.volume = target
+      return
+    }
+    const start = performance.now()
+    let frame = 0
+    function fade(now: number) {
+      const progress = document.hidden
+        ? 1
+        : Math.max(0, Math.min(1, (now - start) / 200))
+      const volume = origin + (target - origin) * (1 - (1 - progress) ** 2)
+      element!.volume = progress === 1 ? target : volume
+      if (progress < 1) frame = requestAnimationFrame(fade)
+    }
+    frame = requestAnimationFrame(fade)
+    return () => cancelAnimationFrame(frame)
   }, [quiet])
   function start() {
     const element = audio.current

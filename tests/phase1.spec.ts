@@ -159,10 +159,14 @@ test("Range, eksik dosya, yol ve önbellek", async ({ request }) => {
     ).status(),
   ).toBe(403)
 })
+async function advanceScene(page: Page) {
+  const current = await page.locator("[data-scene]").getAttribute("data-scene")
+  await page.getByRole("button", { name: "Devam et" }).click()
+  await expect(page.locator(`[data-scene="${current}"]`)).toHaveCount(0)
+}
 async function toLetter(page: Page) {
   await page.goto("/")
-  for (let i = 0; i < 3; i++)
-    await page.getByRole("button", { name: "Devam et" }).click()
+  for (let i = 0; i < 3; i++) await advanceScene(page)
   await page.getByRole("button", { name: "Mumları söndür" }).click()
   await page.getByRole("button", { name: "Devam et" }).click()
   await page.getByRole("button", { name: "Zarfı aç" }).click()
@@ -185,8 +189,8 @@ test("Sahne akışı, uzun mektup, mobil ve yeniden başlatma", async ({
   await page.getByRole("button", { name: "Zarfı aç" }).click()
   await final.click()
   await page.getByRole("button", { name: "Baştan başla" }).click()
-  for (let i = 0; i < 3; i++)
-    await page.getByRole("button", { name: "Devam et" }).click()
+  await expect(page.locator('[data-scene="opening"]')).toBeVisible()
+  for (let i = 0; i < 3; i++) await advanceScene(page)
   await expect(
     page.getByRole("button", { name: "Mumları söndür" }),
   ).toBeVisible()
@@ -228,9 +232,9 @@ test("Mektup ve müzik çevrimdışı kapanır", async ({ page, context }) => {
   await expect
     .poll(() => audio!.evaluate((el) => (el as HTMLAudioElement).paused))
     .toBe(false)
-  expect(await audio!.evaluate((el) => (el as HTMLAudioElement).volume)).toBe(
-    0.25,
-  )
+  await expect
+    .poll(() => audio!.evaluate((el) => (el as HTMLAudioElement).volume))
+    .toBe(0.25)
   setClock(lock - 3000, true)
   const checked = page.waitForResponse("**/api/time")
   await page.evaluate(() => window.dispatchEvent(new Event("online")))
