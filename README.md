@@ -28,10 +28,9 @@ Playwright production derlemesini yerelde 3417 portunda çalıştırır. Tüm vi
 ```sh
 mkdir -p content/photos content/music
 cp -n defaults/config.json content/config.json
-touch content/letter.txt
 ```
 
-`content/letter.txt` UTF-8 metindir. Satır ve paragraf ayrımları korunur. Kullanım hakkı bulunan Those Eyes — New West dosyasını `content/music/birthday.mp3` yoluna yerleştirin. 3–4 fotoğrafı `content/photos/` altına kopyalayıp `photos` alanına gösterim sırasıyla `{"file":"foto-1.jpg","caption":"…"}` nesneleri ekleyin. JPG, JPEG, PNG ve WebP desteklenir. ASCII harf, sayı, alt çizgi, tire ve uzantı noktası kullanın. `letter` ve `music` alanları yalnızca dosya adıdır. Eksik dosyalar akışı engellemez.
+`content/letter.txt` UTF-8 metindir. Bu dosya yoksa onaylanan `defaults/letter.txt` sunucu tarafında kullanılır. Volume üzerindeki mektup önceliklidir ve uygulama metni sunucu erişim penceresinde sunar. Satır ve paragraf ayrımları korunur. Kullanım hakkı bulunan Those Eyes — New West dosyasını `content/music/birthday.mp3` yoluna yerleştirin. 3–4 fotoğrafı `content/photos/` altına kopyalayıp `photos` alanına gösterim sırasıyla `{"file":"foto-1.jpg","caption":"…"}` nesneleri ekleyin. JPG, JPEG, PNG ve WebP desteklenir. ASCII harf, sayı, alt çizgi, tire ve uzantı noktası kullanın. `letter` ve `music` alanları yalnızca dosya adıdır. Eksik dosyalar akışı engellemez.
 
 `defaults/config.json` repodaki metin şablonudur. Kişisel düzenlemeleri Git tarafından yok sayılan içerik dizininde veya volume içinde yapın. Dosyaları atomik yeniden adlandırmayla değiştirin ve içerik sunucusunun okuma izinlerini koruyun. Galeri sırasını etkin ziyaretler arasında değiştirmek, mevcut bir oturumdaki indeks ve açıklama eşleşmesini etkileyebilir.
 

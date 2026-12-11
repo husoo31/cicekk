@@ -19,6 +19,15 @@ export async function file(dir: string, name: string, extension: RegExp) {
     throw Error("Geçersiz yol")
   return expected
 }
+export async function readLetter(name: string) {
+  try {
+    return await readFile(await file("", name, /\.txt$/), "utf8")
+  } catch (error) {
+    if (name !== defaults.letter || (error as NodeJS.ErrnoException).code !== "ENOENT")
+      throw error
+    return readFile(path.resolve("defaults/letter.txt"), "utf8")
+  }
+}
 export async function config(): Promise<Config> {
   try {
     const data = JSON.parse(

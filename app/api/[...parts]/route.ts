@@ -1,7 +1,7 @@
-import { open, readFile } from "node:fs/promises"
+import { open } from "node:fs/promises"
 import { Readable } from "node:stream"
 import { access } from "../../../lib/time"
-import { config, file } from "../../../lib/content"
+import { config, file, readLetter } from "../../../lib/content"
 export const dynamic = "force-dynamic"
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -45,7 +45,7 @@ export async function GET(
         { headers },
       )
     if (route === "letter") {
-      const body = await readFile(await file("", c.letter, /\.txt$/), "utf8")
+      const body = await readLetter(c.letter)
       return access().state === "ACTIVE"
         ? new Response(body, {
             headers: {
