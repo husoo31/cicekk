@@ -34,7 +34,12 @@
     "Güzel bir günden geriye güzel anılar kaldı...",
     "İyi ki doğdun Hilalimm"
   ],
-  "photos": [],
+  "photos": [
+    { "file": "foto-1.jpg", "caption": "essegiimmm" },
+    { "file": "foto-2.jpg", "caption": "caniminnn icii" },
+    { "file": "foto-3.jpg", "caption": "bitanemmm" },
+    { "file": "foto-4.jpg", "caption": "hilalimmm" }
+  ],
   "music": "birthday.mp3",
   "letter": "letter.txt"
 }

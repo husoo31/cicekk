@@ -50,7 +50,7 @@ export async function config(): Promise<Config> {
     const data = JSON.parse(
       await readFile(await file("", "config.json", /\.json$/), "utf8"),
     )
-    const result: Config = { ...defaults, photos: [] }
+    const result: Config = { ...defaults }
     for (const key of [
       "opening",
       "countdown",
@@ -76,6 +76,6 @@ export async function config(): Promise<Config> {
         .slice(0, 4)
     return result
   } catch {
-    return { ...defaults, photos: [] }
+    return { ...defaults }
   }
 }
