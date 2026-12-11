@@ -1,6 +1,7 @@
 import { open } from "node:fs/promises"
 import { Readable } from "node:stream"
 import { access } from "../../../lib/time"
+import { birthdayPin, checkPin, hasSession, sessionCookie } from "../../../lib/session"
 import { config, mediaFile, readLetter } from "../../../lib/content"
 export const dynamic = "force-dynamic"
 const headers = {
@@ -10,6 +11,26 @@ const headers = {
 function empty(status: number) {
   return new Response(null, { status, headers })
 }
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ parts: string[] }> },
+) {
+  if ((await params).parts.join("/") !== "unlock") return empty(404)
+  if (access().state !== "ACTIVE") return empty(403)
+  const pin = birthdayPin()
+  if (!pin) return empty(404)
+  if (req.headers.get("content-type") !== "application/json") return empty(415)
+  const body: { pin?: unknown } | null = await req.json().catch(() => null)
+  const clock = access()
+  if (clock.state !== "ACTIVE") return empty(403)
+  const status = checkPin(body?.pin, pin)
+  if (status !== 204) return empty(status)
+  return new Response(null, {
+    status,
+    headers: { ...headers, "Set-Cookie": sessionCookie(pin, clock) },
+  })
+}
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ parts: string[] }> },
@@ -17,18 +38,23 @@ export async function GET(
   const route = (await params).parts.join("/")
   try {
     if (route === "health") return Response.json({ ok: true }, { headers })
-    const c = await config()
     if (route === "time") {
+      const c = await config()
       const clock = access()
       return Response.json(
         {
           ...clock,
+          authorized: hasSession(req, clock),
           lines: clock.state === "COUNTDOWN" ? c.countdown : c.locked,
           lockedLines: c.locked,
         },
         { headers },
       )
     }
+    const clock = access()
+    if (clock.state !== "ACTIVE") return empty(403)
+    if (!hasSession(req, clock)) return empty(401)
+    const c = await config()
     if (access().state !== "ACTIVE") return empty(403)
     if (route === "scenes")
       return Response.json(

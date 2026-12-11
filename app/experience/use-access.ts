@@ -1,19 +1,22 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { access } from "../../lib/time"
 
 type Snapshot = ReturnType<typeof access> & {
+  authorized: boolean
   lines: string[]
   lockedLines: string[]
 }
 export function useAccess() {
   const [view, set] = useState<Snapshot>()
+  const refresh = useRef<() => void>(undefined)
   useEffect(() => {
     let disposed = false
     let request: AbortController | undefined
     let sample: Snapshot | undefined
     let received = 0
     let pending = false
+    let refreshQueued = false
     let nextSync = 0
     function tick() {
       const mono = performance.now()
@@ -57,12 +60,20 @@ export function useAccess() {
       } finally {
         clearTimeout(timeout)
         pending = false
+        if (refreshQueued) {
+          refreshQueued = false
+          nextSync = 0
+        }
         if (!disposed) tick()
       }
     }
     function wake() {
       tick()
       void sync()
+    }
+    refresh.current = () => {
+      if (pending) refreshQueued = true
+      else void sync()
     }
     void sync()
     const timer = setInterval(tick, 200)
@@ -71,6 +82,7 @@ export function useAccess() {
     window.addEventListener("pageshow", wake)
     return () => {
       disposed = true
+      refresh.current = undefined
       request?.abort()
       clearInterval(timer)
       document.removeEventListener("visibilitychange", wake)
@@ -78,5 +90,5 @@ export function useAccess() {
       window.removeEventListener("pageshow", wake)
     }
   }, [])
-  return view
+  return { view, refresh: () => refresh.current?.() }
 }

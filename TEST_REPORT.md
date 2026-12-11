@@ -69,3 +69,13 @@ Codex Cloud, Node 24.22.3, Chromium headless ve Playwright. Test saati test runn
 | Gerçek fotoğraf/metin/MP3, Coolify ve canlı HTTPS | NOT TESTED |
 
 Phase 1 davranış beklentileri korundu. Ardışık gezinme kontrolleri tamamlanmış sahne geçişini, ses testi ise 200 ms azaltmanın bitmesini bekleyecek şekilde güncellendi. Chromium viewport çekimleri ve iki inceleme turu [tasarım raporunda](DESIGN_REPORT.md).
+
+## Şifre ekranı
+
+| Kontrol | Sonuç |
+| --- | --- |
+| 320×568 Chromium, geri sayımdan şifre ekranına yenilemesiz geçiş, yanlış şifre mesajı, doğru şifre ve yenileme sonrası oturum | PASS |
+| Oturumsuz veya sahte çerezle sahne, mektup, fotoğraf ve müzik erişimi, Range ve no-store, tam kapanışta oturum reddi | PASS |
+| Standalone sunucuda Secure ve HttpOnly çerezi, 20 başarısız giriş sonrasında HTTP 429 | PASS |
+| Chromium regresyonları, TypeScript, lint ve production build | PASS, 32/32 Chromium |
+| Bu değişiklikle canlı Coolify, fiziksel cihaz ve WebKit | NOT TESTED |

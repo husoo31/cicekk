@@ -26,7 +26,8 @@ button {
   touch-action: manipulation;
   -webkit-tap-highlight-color: #ddbb8733;
 }
-button:focus-visible {
+button:focus-visible,
+.pin-input:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
@@ -112,7 +113,8 @@ button:focus-visible {
 }
 .stage--countdown,
 .stage--locked,
-.stage--loading {
+.stage--loading,
+.stage--pin {
   padding-block-start: max(40px, env(safe-area-inset-top));
 }
 .display {
@@ -302,6 +304,43 @@ button:focus-visible {
   color: var(--rose);
   max-width: 29ch;
   font-size: 0.93rem;
+}
+
+.stage--pin {
+  gap: clamp(10px, 2.3dvh, 20px);
+  background: radial-gradient(ellipse at 50% 42%, #591d3654, transparent 58%);
+}
+.stage--pin .hero-title {
+  font-size: clamp(3.9rem, 14vw, 7rem);
+}
+.pin-form {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(100%, 25rem);
+}
+.pin-input {
+  width: min(100%, 12rem);
+  min-height: 52px;
+  padding: 4px 10px 4px 0.85ch;
+  border: 1px solid #ddbb8780;
+  border-radius: 3px;
+  background: #100b19a8;
+  color: var(--cream);
+  font: 600 1.35rem/1.4 var(--text);
+  letter-spacing: 0.55ch;
+  text-align: center;
+}
+.pin-input[aria-invalid="true"] {
+  border-color: var(--rose);
+}
+.pin-error {
+  min-height: 1.5em;
+  color: var(--rose);
+  font-size: 0.85rem;
+}
+.pin-form .action:disabled {
+  cursor: wait;
 }
 
 .stage--opening {

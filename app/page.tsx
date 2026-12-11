@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
+import { PinGate } from "./experience/pin-gate"
 import { useAccess } from "./experience/use-access"
 import { Flourish, Moon, Stars } from "./experience/art"
 
@@ -9,7 +10,7 @@ const Active = dynamic(() =>
 )
 
 export default function Page() {
-  const view = useAccess()
+  const { view, refresh } = useAccess()
   const [paused, setPaused] = useState(false)
   useEffect(() => {
     const sync = () => setPaused(document.hidden)
@@ -29,7 +30,7 @@ export default function Page() {
       <div className="night-frame" aria-hidden="true" />
       <Stars />
       {view?.state === "ACTIVE" ? (
-        <Active />
+        view.authorized ? <Active /> : <PinGate onUnlock={refresh} />
       ) : view?.state === "COUNTDOWN" ? (
         <section className="stage stage--countdown" data-state="COUNTDOWN">
           <div className="countdown-art">
