@@ -1,0 +1,40 @@
+{
+  "name": "Hilal",
+  "sender": "Hüseyin",
+  "countdown": [
+    "Hilalimm",
+    "Senin için küçük bir sürpriz hazırladım",
+    "Her şeyin bir zamanı var..."
+  ],
+  "opening": [
+    "12 Aralık",
+    "Bugün sıradan bir gün değil...",
+    "Bugün senin günün.",
+    "Hilalimm",
+    "Senin için bir şey hazırladım"
+  ],
+  "transition": [
+    "İyi ki yollarımız kesişmiş.",
+    "İyi ki seni tanımışım.",
+    "Senin yerin hep ayrı Hilalimm."
+  ],
+  "cake": [
+    "Hadi bir dilek tut",
+    "Hazırsan mumlarını söndür.",
+    "Umarım tuttuğun bütün dilekler gerçek olur."
+  ],
+  "envelope": ["Canımın en içi Hilal'ime...", "Sana bir mektubum var"],
+  "final": [
+    "İyi ki doğdun Hilalimm",
+    "İyi ki varsın essegimm benim",
+    "Nice güzel yaşlarına bitanemmm",
+    "Sinirine kurban oluruummmm essegiimmm"
+  ],
+  "locked": [
+    "Güzel bir günden geriye güzel anılar kaldı...",
+    "İyi ki doğdun Hilalimm"
+  ],
+  "photos": [],
+  "music": "birthday.mp3",
+  "letter": "letter.txt"
+}

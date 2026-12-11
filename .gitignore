@@ -1,0 +1,9 @@
+node_modules/
+.next/
+content/
+.env*
+!.env.example
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts

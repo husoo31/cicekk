@@ -1,0 +1,77 @@
+"use client"
+import { useEffect, useState } from "react"
+import type { access } from "../../lib/time"
+
+type Snapshot = ReturnType<typeof access> & {
+  lines: string[]
+  lockedLines: string[]
+}
+export function useAccess() {
+  const [view, set] = useState<Snapshot>()
+  useEffect(() => {
+    const lifetime = new AbortController()
+    let sample: Snapshot | undefined
+    let received = 0
+    let pending = false
+    let nextSync = 0
+    function tick() {
+      const mono = performance.now()
+      if (sample) {
+        const now = sample.now + mono - received
+        const expired = now >= sample.lock
+        set({
+          ...sample,
+          now,
+          state: expired ? "LOCKED" : sample.state,
+          lines: expired ? sample.lockedLines : sample.lines,
+        })
+      }
+      if (mono >= nextSync) void sync()
+    }
+    async function sync() {
+      if (pending || lifetime.signal.aborted) return
+      pending = true
+      nextSync = Infinity
+      try {
+        const started = performance.now()
+        const response = await fetch("/api/time", {
+          cache: "no-store",
+          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(4000)]),
+        })
+        if (!response.ok) throw Error()
+        const snapshot: Snapshot = await response.json()
+        received = performance.now()
+        sample = { ...snapshot, now: snapshot.now + (received - started) / 2 }
+        const edge =
+          snapshot.state === "COUNTDOWN" ? snapshot.unlock : snapshot.lock
+        nextSync =
+          received +
+          (snapshot.state === "LOCKED"
+            ? 15000
+            : Math.min(15000, Math.max(200, edge - sample.now)))
+      } catch {
+        nextSync = performance.now() + 2000
+      } finally {
+        pending = false
+        if (!lifetime.signal.aborted) tick()
+      }
+    }
+    function wake() {
+      tick()
+      void sync()
+    }
+    void sync()
+    const timer = setInterval(tick, 200)
+    document.addEventListener("visibilitychange", wake)
+    window.addEventListener("online", wake)
+    window.addEventListener("pageshow", wake)
+    return () => {
+      lifetime.abort()
+      clearInterval(timer)
+      document.removeEventListener("visibilitychange", wake)
+      window.removeEventListener("online", wake)
+      window.removeEventListener("pageshow", wake)
+    }
+  }, [])
+  return view
+}
