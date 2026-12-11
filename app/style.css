@@ -112,7 +112,6 @@ button:focus-visible,
   outline: none;
 }
 .stage--countdown,
-.stage--locked,
 .stage--loading,
 .stage--pin {
   padding-block-start: max(40px, env(safe-area-inset-top));
@@ -294,18 +293,6 @@ button:focus-visible,
 .stage--countdown {
   gap: 14px;
 }
-.stage--locked {
-  gap: 18px;
-}
-.stage--locked .display {
-  max-width: 12ch;
-}
-.locked-lead {
-  color: var(--rose);
-  max-width: 29ch;
-  font-size: 0.93rem;
-}
-
 .stage--pin {
   gap: clamp(10px, 2.3dvh, 20px);
   background: radial-gradient(ellipse at 50% 42%, #591d3654, transparent 58%);

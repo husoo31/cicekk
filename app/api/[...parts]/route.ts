@@ -18,7 +18,6 @@ export async function POST(
   if ((await params).parts.join("/") !== "unlock") return empty(404)
   if (access().state !== "ACTIVE") return empty(403)
   const pin = birthdayPin()
-  if (!pin) return empty(404)
   if (req.headers.get("content-type") !== "application/json") return empty(415)
   const body: { pin?: unknown } | null = await req.json().catch(() => null)
   const clock = access()
@@ -45,8 +44,7 @@ export async function GET(
         {
           ...clock,
           authorized: hasSession(req, clock),
-          lines: clock.state === "COUNTDOWN" ? c.countdown : c.locked,
-          lockedLines: c.locked,
+          lines: clock.state === "COUNTDOWN" ? c.countdown : [],
         },
         { headers },
       )

@@ -9,9 +9,10 @@ import {
 import path from "node:path"
 import { execFileSync } from "node:child_process"
 import { access } from "../lib/time"
+import { TEST_PIN, unlockWithPin } from "./auth"
 
 const unlock = Date.parse("2026-12-11T21:00:00Z")
-const lock = unlock + 86400000
+const oldLock = unlock + 86400000
 const dir = process.env.HILALIMM_TEST_DIR!
 const letter = "TEST_FIXTURE_ONLY\n\n" + "Satır\n".repeat(300)
 function setClock(now: number, running = false) {
@@ -70,25 +71,38 @@ for (const [label, now, state] of [
   ["unlock", unlock, "ACTIVE"],
   ["unlock +1s", unlock + 1000, "ACTIVE"],
   ["midpoint", unlock + 43200000, "ACTIVE"],
-  ["lock -1h", lock - 3600000, "ACTIVE"],
-  ["lock -1m", lock - 60000, "ACTIVE"],
-  ["lock -1s", lock - 1000, "ACTIVE"],
-  ["lock", lock, "LOCKED"],
-  ["lock +1s", lock + 1000, "LOCKED"],
-  ["lock +1d", lock + 86400000, "LOCKED"],
+  ["lock -1h", oldLock - 3600000, "ACTIVE"],
+  ["lock -1m", oldLock - 60000, "ACTIVE"],
+  ["lock -1s", oldLock - 1000, "ACTIVE"],
+  ["old lock", oldLock, "ACTIVE"],
+  ["old lock +1s", oldLock + 1000, "ACTIVE"],
+  ["old lock +1d", oldLock + 86400000, "ACTIVE"],
 ] as const)
   test(label, async ({ request }) => {
     setClock(now)
     expect(access(now).state).toBe(state)
     expect((await (await request.get("/api/time")).json()).state).toBe(state)
-    for (const endpoint of ["scenes", "letter", "photos/0", "music"]) {
+    const endpoints = ["scenes", "letter", "photos/0", "music"]
+    for (const endpoint of endpoints) {
       const response = await request.get("/api/" + endpoint, {
-        headers: endpoint === "music" ? { Range: "bytes=0-3" } : {},
+        headers: { Range: "bytes=0-3", Cookie: "hilalimm_access=forged" },
       })
-      expect(response.status()).toBe(
-        state === "ACTIVE" ? (endpoint === "music" ? 206 : 200) : 403,
-      )
+      expect(response.status()).toBe(state === "ACTIVE" ? 401 : 403)
       expect(response.headers()["cache-control"]).toContain("no-store")
+    }
+    if (state === "ACTIVE") {
+      await unlockWithPin(request)
+      for (const endpoint of endpoints) {
+        const response = await request.get("/api/" + endpoint, {
+          headers: endpoint === "music" ? { Range: "bytes=0-3" } : {},
+        })
+        expect(response.status()).toBe(endpoint === "music" ? 206 : 200)
+        expect(response.headers()["cache-control"]).toContain("no-store")
+      }
+    } else {
+      expect(
+        (await request.post("/api/unlock", { data: { pin: TEST_PIN } })).status(),
+      ).toBe(403)
     }
   })
 for (const TZ of ["UTC", "Asia/Dubai", "Europe/Istanbul"])
@@ -108,9 +122,10 @@ for (const TZ of ["UTC", "Asia/Dubai", "Europe/Istanbul"])
         },
       ).toString(),
     )
-    expect(result).toEqual({ now: unlock, unlock, lock, state: "ACTIVE" })
+    expect(result).toEqual({ now: unlock, unlock, state: "ACTIVE" })
   })
 test("Range, eksik dosya, yol ve önbellek", async ({ request }) => {
+  await unlockWithPin(request)
   const range = await request.get("/api/music", {
     headers: { Range: "bytes=-4" },
   })
@@ -150,14 +165,14 @@ test("Range, eksik dosya, yol ve önbellek", async ({ request }) => {
   }
   const active = await request.get("/api/letter")
   expect(await active.text()).toBe(letter)
-  setClock(lock)
+  setClock(oldLock)
   expect(
     (
       await request.get("/api/letter", {
         headers: { "If-None-Match": active.headers().etag ?? '"old"' },
       })
     ).status(),
-  ).toBe(403)
+  ).toBe(200)
 })
 async function advanceScene(page: Page) {
   const current = await page.locator("[data-scene]").getAttribute("data-scene")
@@ -165,6 +180,7 @@ async function advanceScene(page: Page) {
   await expect(page.locator(`[data-scene="${current}"]`)).toHaveCount(0)
 }
 async function toLetter(page: Page) {
+  await unlockWithPin(page.request)
   await page.goto("/")
   for (let i = 0; i < 3; i++) await advanceScene(page)
   await page.getByRole("button", { name: "Mumları söndür" }).click()
@@ -210,22 +226,34 @@ test("Yenilemesiz açılış, iki sekme, istemci saati ve görünürlük", async
   await expect(other.locator('[data-state="COUNTDOWN"]')).toBeVisible()
   await page.clock.setFixedTime(new Date("2000-01-01"))
   setClock(unlock)
+  await expect(page.locator('[data-state="PIN"]')).toBeVisible()
+  await expect(other.locator('[data-state="PIN"]')).toBeVisible()
+  const pin = page.locator("#birthday-pin")
+  const submit = page.getByRole("button", { name: "Sürprizi aç" })
+  await pin.fill("9999")
+  await submit.click()
+  await expect(page.getByText("Şifreyi kontrol edip tekrar dene.")).toBeVisible()
+  await pin.fill(TEST_PIN)
+  await submit.click()
   await expect(page.locator('[data-scene="opening"]')).toBeVisible()
+  await other.evaluate(() => document.dispatchEvent(new Event("visibilitychange")))
   await expect(other.locator('[data-scene="opening"]')).toBeVisible()
   const istanbul = await browser.newPage({ timezoneId: "Europe/Istanbul" })
   await istanbul.goto("/")
-  await expect(istanbul.locator('[data-scene="opening"]')).toBeVisible()
+  await expect(istanbul.locator('[data-state="PIN"]')).toBeVisible()
   await istanbul.close()
-  setClock(lock)
+  setClock(oldLock)
   await Promise.all(
     [page, other].map((tab) =>
       tab.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))),
     ),
   )
-  await expect(page.locator('[data-state="LOCKED"]')).toBeVisible()
-  await expect(other.locator('[data-state="LOCKED"]')).toBeVisible()
+  await expect(page.locator('[data-scene="opening"]')).toBeVisible()
+  await expect(other.locator('[data-scene="opening"]')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('[data-scene="opening"]')).toBeVisible()
 })
-test("Mektup ve müzik çevrimdışı kapanır", async ({ page, context }) => {
+test("Eski kapanış anında çevrimdışı mektup ve müzik açık kalır", async ({ page, context }) => {
   await toLetter(page)
   await expect(page.locator("article")).toContainText("TEST_FIXTURE_ONLY")
   const audio = await page.locator("audio").elementHandle()
@@ -235,22 +263,25 @@ test("Mektup ve müzik çevrimdışı kapanır", async ({ page, context }) => {
   await expect
     .poll(() => audio!.evaluate((el) => (el as HTMLAudioElement).volume))
     .toBe(0.25)
-  setClock(lock - 3000, true)
+  setClock(oldLock - 3000, true)
   const checked = page.waitForResponse("**/api/time")
   await page.evaluate(() => window.dispatchEvent(new Event("online")))
   await checked
   await context.setOffline(true)
-  await expect(page.locator('[data-state="LOCKED"]')).toBeVisible()
-  await expect(page.locator("article")).toHaveCount(0)
+  setClock(oldLock + 1000)
+  await expect(page.locator("article")).toContainText("TEST_FIXTURE_ONLY")
   expect(await audio!.evaluate((el) => (el as HTMLAudioElement).paused)).toBe(
-    true,
+    false,
   )
-  await context.setOffline(false)
   const reconnect = page.waitForResponse("**/api/time")
+  await context.setOffline(false)
   await page.evaluate(() => window.dispatchEvent(new Event("online")))
-  expect((await (await reconnect).json()).state).toBe("LOCKED")
+  expect(await (await reconnect).json()).toMatchObject({
+    state: "ACTIVE",
+    authorized: true,
+  })
 })
-test("Finalde kilitlenme ve eksik içerik", async ({ page }) => {
+test("Eksik içerikle final eski kapanıştan sonra kullanılabilir", async ({ page }) => {
   writeFileSync(
     path.join(dir, "config.json"),
     '{"letter":"missing.txt","music":"missing.mp3"}',
@@ -259,12 +290,11 @@ test("Finalde kilitlenme ve eksik içerik", async ({ page }) => {
   await expect(page.getByText("Mektup bulunamadı.")).toBeVisible()
   await page.getByRole("button", { name: "Finale geç" }).click()
   await expect(page.getByRole("button", { name: "Baştan başla" })).toBeVisible()
-  setClock(lock)
+  setClock(oldLock)
   await page.evaluate(() =>
     document.dispatchEvent(new Event("visibilitychange")),
   )
-  await expect(page.locator('[data-state="LOCKED"]')).toBeVisible()
-  await expect(page.getByRole("button", { name: "Baştan başla" })).toHaveCount(
-    0,
-  )
+  await expect(page.locator('[data-scene="final"]')).toBeVisible()
+  await page.getByRole("button", { name: "Baştan başla" }).click()
+  await expect(page.locator('[data-scene="opening"]')).toBeVisible()
 })

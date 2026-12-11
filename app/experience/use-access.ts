@@ -5,7 +5,6 @@ import type { access } from "../../lib/time"
 type Snapshot = ReturnType<typeof access> & {
   authorized: boolean
   lines: string[]
-  lockedLines: string[]
 }
 export function useAccess() {
   const [view, set] = useState<Snapshot>()
@@ -22,13 +21,7 @@ export function useAccess() {
       const mono = performance.now()
       if (sample) {
         const now = sample.now + mono - received
-        const expired = now >= sample.lock
-        set({
-          ...sample,
-          now,
-          state: expired ? "LOCKED" : sample.state,
-          lines: expired ? sample.lockedLines : sample.lines,
-        })
+        set({ ...sample, now })
       }
       if (mono >= nextSync) void sync()
     }
@@ -48,13 +41,11 @@ export function useAccess() {
         const snapshot: Snapshot = await response.json()
         received = performance.now()
         sample = { ...snapshot, now: snapshot.now + (received - started) / 2 }
-        const edge =
-          snapshot.state === "COUNTDOWN" ? snapshot.unlock : snapshot.lock
         nextSync =
           received +
-          (snapshot.state === "LOCKED"
-            ? 15000
-            : Math.min(15000, Math.max(200, edge - sample.now)))
+          (snapshot.state === "COUNTDOWN"
+            ? Math.min(15000, Math.max(200, snapshot.unlock - sample.now))
+            : 15000)
       } catch {
         nextSync = performance.now() + 2000
       } finally {

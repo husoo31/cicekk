@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { copyFileSync, mkdirSync, renameSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { TEST_PIN, unlockWithPin } from "./auth"
 
 const unlock = Date.parse("2026-12-11T21:00:00Z")
 const lock = unlock + 86400000
@@ -111,6 +112,9 @@ for (const [width, height] of viewports) {
     await page.goto("/")
     await scene("0-countdown", '[data-state="COUNTDOWN"]')
     await verifyClock(page, unlock)
+    await scene("pin", '[data-state="PIN"]')
+    await page.locator("#birthday-pin").fill(TEST_PIN)
+    await page.getByRole("button", { name: "Sürprizi aç" }).click()
     await scene("1-opening", '[data-scene="opening"]')
     await forward(page)
     await scene("2-message", '[data-scene="transition"]')
@@ -161,16 +165,14 @@ for (const [width, height] of viewports) {
     )
     await scene("6-final", '[data-scene="final"]')
     await verifyClock(page, lock)
-    await scene("7-locked", '[data-state="LOCKED"]')
-    await expect(
-      page.locator("audio, article, .album, [data-scene]"),
-    ).toHaveCount(0)
+    await expect(page.locator('[data-scene="final"]')).toBeVisible()
   })
 }
 
 test("Normal hareket, azaltılmış hareket ve yinelenen dokunma", async ({
   page,
 }) => {
+  await unlockWithPin(page.request)
   await page.goto("/")
   await forward(page)
   await forward(page)
@@ -189,8 +191,5 @@ test("Normal hareket, azaltılmış hareket ve yinelenen dokunma", async ({
   await page.emulateMedia({ reducedMotion: "reduce" })
   await expect(page.locator(".celebration")).toBeHidden()
   await verifyClock(page, lock)
-  await expect(page.locator('[data-state="LOCKED"]')).toBeVisible()
-  await expect(page.locator(".celebration, .cake-portrait, audio")).toHaveCount(
-    0,
-  )
+  await expect(page.locator('[data-scene="cake"]')).toBeVisible()
 })

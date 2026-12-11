@@ -12,8 +12,8 @@ type Clock = ReturnType<typeof access>
 
 export function birthdayPin() {
   const pin = process.env.BIRTHDAY_PIN
-  if (!pin) return undefined
-  if (!/^\d{4}$/.test(pin)) throw Error("BIRTHDAY_PIN dört rakam olmalı")
+  if (!pin || !/^\d{4}$/.test(pin))
+    throw Error("BIRTHDAY_PIN dört rakam olarak ayarlanmalı")
   return pin
 }
 
@@ -23,17 +23,16 @@ function equal(left: string, right: string) {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-function signature(pin: string, { unlock, lock }: Clock) {
+function signature(pin: string, { unlock }: Clock) {
   const key = process.env.BIRTHDAY_SESSION_SECRET || processKey
   return createHmac("sha256", key)
-    .update(`hilalimm:v1:${unlock}:${lock}:${pin}`)
+    .update(`hilalimm:v2:${unlock}:${pin}`)
     .digest("base64url")
 }
 
 export function hasSession(req: Request, clock: Clock) {
   if (clock.state !== "ACTIVE") return false
   const pin = birthdayPin()
-  if (!pin) return true
   const token = req.headers
     .get("cookie")
     ?.split(";")
@@ -57,14 +56,14 @@ export function checkPin(input: unknown, pin: string) {
 }
 
 export function sessionCookie(pin: string, clock: Clock) {
-  const maxAge = Math.ceil((clock.lock - clock.now) / 1000)
-  const secure = (process.env.APP_URL ?? "https://hilalimm.dynvel.com").startsWith("https:")
+  const secure = (process.env.APP_URL ?? "https://hilalimm.dynvel.com").startsWith(
+    "https:",
+  )
   return [
     cookieName + "=" + signature(pin, clock),
     "HttpOnly",
     "SameSite=Lax",
     "Path=/",
-    `Max-Age=${maxAge}`,
     ...(secure ? ["Secure"] : []),
   ].join("; ")
 }

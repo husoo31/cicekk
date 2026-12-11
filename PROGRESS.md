@@ -32,3 +32,7 @@ TypeScript, lint, Next.js production build ve 21 Playwright testi geçti. Docker
 Sekiz sahnenin görünümleri ve animasyonları uygulandı. Mobil ve masaüstü çekimleri üzerinden iki görsel iyileştirme turu yapıldı. Orijinal pasta portresi yerel WebP olarak eklenirken kişisel medya mevcut korumalı içerik akışında tutuldu. Sahne, saat ve güvenlik doğrulaması için [TEST_REPORT.md](TEST_REPORT.md), görsel kararlar ve saha kontrolleri için [DESIGN_REPORT.md](DESIGN_REPORT.md) kaynak alınır.
 
 Son hazırlık, gerçek fotoğraflar ve UTF-8 mektubu volume’a eklemeyi, MP3 kullanım hakkını doğrulamayı ve fiziksel iOS/Android cihazlarda son kontrolü içerir. Canlı ortam değişiklikleri kullanıcı onayından sonra yapılır.
+
+## Şifreli sürekli erişim
+
+Açılış 12 Aralık 2026 saat 00.00 Türkiye saatinde kalır. Otomatik kapanış kaldırıldı. Dört rakamlı çalışma zamanı şifresi ve imzalı tarayıcı oturumu özel içerik için zorunludur. Coolify uygulamasında `BIRTHDAY_PIN` dağıtımdan önce ayarlanmalıdır.

@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test"
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { TEST_PIN } from "./tests/auth"
 
 const dir =
   process.env.HILALIMM_TEST_DIR ??
@@ -37,7 +38,10 @@ export default defineConfig({
       HILALIMM_TEST_DIR: dir,
       CONTENT_DIR: dir,
       TZ: "UTC",
+      APP_URL: "http://127.0.0.1:3417",
+      BIRTHDAY_PIN: TEST_PIN,
       BIRTHDAY_UNLOCK_AT: "2026-12-12T00:00:00+03:00",
+      // An existing Coolify stopping date must have no effect.
       BIRTHDAY_LOCK_AT: "2026-12-13T00:00:00+03:00",
       NODE_OPTIONS: `--require=${path.resolve("tests/clock.cjs")}`,
     },

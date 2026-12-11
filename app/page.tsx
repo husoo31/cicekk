@@ -55,13 +55,6 @@ export default function Page() {
             <p className="afterthought">{view.lines[2]}</p>
           </div>
         </section>
-      ) : view?.state === "LOCKED" ? (
-        <section className="stage stage--locked" data-state="LOCKED">
-          <Moon small />
-          <p className="locked-lead">{view.lines[0]}</p>
-          <h1 className="display">{view.lines[1]}</h1>
-          <Flourish />
-        </section>
       ) : (
         <section className="stage stage--loading">
           <Moon small />

@@ -79,3 +79,13 @@ Phase 1 davranış beklentileri korundu. Ardışık gezinme kontrolleri tamamlan
 | Standalone sunucuda Secure ve HttpOnly çerezi, 20 başarısız giriş sonrasında HTTP 429 | PASS |
 | Chromium regresyonları, TypeScript, lint ve production build | PASS, 32/32 Chromium |
 | Bu değişiklikle canlı Coolify, fiziksel cihaz ve WebKit | NOT TESTED |
+
+## Şifreli sürekli erişim
+
+| Kontrol | Sonuç |
+| --- | --- |
+| Türkiye saatiyle 12 Aralık 00.00 öncesi geri sayım ve açılışta yenilemesiz şifre ekranı | PASS |
+| Eski kapanış anında ve bir gün sonrasında şifreli erişim, sahnelerin açık kalması ve eski `BIRTHDAY_LOCK_AT` ayarının etkisiz kalması | PASS |
+| Şifresiz ve sahte çerezli özel içerik istekleri, yanlış şifre, doğru şifre ve yenileme sonrası oturum | PASS |
+| Chromium, TypeScript, lint ve production build | PASS, 32/32 Chromium |
+| Canlı Coolify ve fiziksel cihaz | NOT TESTED |
