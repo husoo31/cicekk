@@ -7,13 +7,11 @@ const dir =
   process.env.HILALIMM_TEST_DIR ??
   mkdtempSync(path.join(tmpdir(), "hilalimm-test-"))
 process.env.HILALIMM_TEST_DIR = dir
-const baseURL = "http://127.0.0.1:3417"
-process.env.APP_URL = baseURL
 export default defineConfig({
   testDir: "tests",
   workers: 1,
   use: {
-    baseURL,
+    baseURL: "http://127.0.0.1:3417",
     viewport: { width: 320, height: 650 },
     hasTouch: true,
     timezoneId: "America/Los_Angeles",
@@ -36,7 +34,6 @@ export default defineConfig({
     command: "next start -H 127.0.0.1 -p 3417",
     url: "http://127.0.0.1:3417/api/health",
     env: {
-      APP_URL: baseURL,
       HILALIMM_TEST_DIR: dir,
       CONTENT_DIR: dir,
       TZ: "UTC",
