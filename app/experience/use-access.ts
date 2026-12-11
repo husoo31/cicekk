@@ -9,7 +9,8 @@ type Snapshot = ReturnType<typeof access> & {
 export function useAccess() {
   const [view, set] = useState<Snapshot>()
   useEffect(() => {
-    const lifetime = new AbortController()
+    let disposed = false
+    let request: AbortController | undefined
     let sample: Snapshot | undefined
     let received = 0
     let pending = false
@@ -29,14 +30,16 @@ export function useAccess() {
       if (mono >= nextSync) void sync()
     }
     async function sync() {
-      if (pending || lifetime.signal.aborted) return
+      if (pending || disposed) return
       pending = true
       nextSync = Infinity
+      request = new AbortController()
+      const timeout = setTimeout(() => request?.abort(), 4000)
       try {
         const started = performance.now()
         const response = await fetch("/api/time", {
           cache: "no-store",
-          signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(4000)]),
+          signal: request.signal,
         })
         if (!response.ok) throw Error()
         const snapshot: Snapshot = await response.json()
@@ -52,8 +55,9 @@ export function useAccess() {
       } catch {
         nextSync = performance.now() + 2000
       } finally {
+        clearTimeout(timeout)
         pending = false
-        if (!lifetime.signal.aborted) tick()
+        if (!disposed) tick()
       }
     }
     function wake() {
@@ -66,7 +70,8 @@ export function useAccess() {
     window.addEventListener("online", wake)
     window.addEventListener("pageshow", wake)
     return () => {
-      lifetime.abort()
+      disposed = true
+      request?.abort()
       clearInterval(timer)
       document.removeEventListener("visibilitychange", wake)
       window.removeEventListener("online", wake)

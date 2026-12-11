@@ -13,7 +13,9 @@ export function Active() {
   const [attempt, retry] = useState(0)
   const [failed, setFailed] = useState(false)
   const flow = useScenes()
-  const music = useMusic(flow.scene === "envelope")
+  const { start, attach, onError, missing, toggle, muted } = useMusic(
+    flow.scene === "envelope",
+  )
   useEffect(() => {
     const controller = new AbortController()
     fetch("/api/scenes", { cache: "no-store", signal: controller.signal })
@@ -32,12 +34,10 @@ export function Active() {
     window.scrollTo(0, 0)
   }, [scene])
   return (
-    <div onClickCapture={music.start}>
-      <audio ref={music.attach} preload="none" loop onError={music.onError} />
-      {!music.missing && scripts && (
-        <button onClick={music.toggle}>
-          {music.muted ? "Sesi aç" : "Sesi kapat"}
-        </button>
+    <div onClickCapture={start}>
+      <audio ref={attach} preload="none" loop onError={onError} />
+      {!missing && scripts && (
+        <button onClick={toggle}>{muted ? "Sesi aç" : "Sesi kapat"}</button>
       )}
       {!scripts ? (
         failed ? (

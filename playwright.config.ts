@@ -1,0 +1,34 @@
+import { defineConfig } from "@playwright/test"
+import { mkdtempSync } from "node:fs"
+import { tmpdir } from "node:os"
+import path from "node:path"
+
+const dir =
+  process.env.HILALIMM_TEST_DIR ??
+  mkdtempSync(path.join(tmpdir(), "hilalimm-test-"))
+process.env.HILALIMM_TEST_DIR = dir
+export default defineConfig({
+  testDir: "tests",
+  workers: 1,
+  use: {
+    baseURL: "http://127.0.0.1:3417",
+    viewport: { width: 320, height: 650 },
+    hasTouch: true,
+    timezoneId: "America/Los_Angeles",
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    },
+  },
+  webServer: {
+    command: "next start -H 127.0.0.1 -p 3417",
+    url: "http://127.0.0.1:3417/api/health",
+    env: {
+      HILALIMM_TEST_DIR: dir,
+      CONTENT_DIR: dir,
+      TZ: "UTC",
+      BIRTHDAY_UNLOCK_AT: "2026-12-12T00:00:00+03:00",
+      BIRTHDAY_LOCK_AT: "2026-12-13T00:00:00+03:00",
+      NODE_OPTIONS: `--require=${path.resolve("tests/clock.cjs")}`,
+    },
+  },
+})
