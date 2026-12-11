@@ -4,10 +4,15 @@ import { contentRoot } from "./runtime"
 import defaults from "../defaults/config.json"
 export type Photo = { file: string; caption: string }
 export type Config = Omit<typeof defaults, "photos"> & { photos: Photo[] }
-export async function file(dir: string, name: string, extension: RegExp) {
+async function file(
+  dir: string,
+  name: string,
+  extension: RegExp,
+  root = contentRoot(),
+) {
   if (!/^[\w-]+(?:\.[\w-]+)*$/.test(name) || !extension.test(name))
     throw Error("Dosya bulunamadı")
-  const base = await realpath(contentRoot())
+  const base = await realpath(root)
   const publicDir = path.resolve("public")
   if (base === publicDir || base.startsWith(publicDir + path.sep))
     throw Error("Geçersiz dizin")
@@ -19,11 +24,23 @@ export async function file(dir: string, name: string, extension: RegExp) {
     throw Error("Geçersiz yol")
   return expected
 }
+export async function mediaFile(dir: "music" | "photos", name: string) {
+  const extension = dir === "music" ? /\.mp3$/i : /\.(png|jpe?g|webp)$/i
+  try {
+    return await file(dir, name, extension)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
+    return file(dir, name, extension, path.resolve("defaults"))
+  }
+}
 export async function readLetter(name: string) {
   try {
     return await readFile(await file("", name, /\.txt$/), "utf8")
   } catch (error) {
-    if (name !== defaults.letter || (error as NodeJS.ErrnoException).code !== "ENOENT")
+    if (
+      name !== defaults.letter ||
+      (error as NodeJS.ErrnoException).code !== "ENOENT"
+    )
       throw error
     return readFile(path.resolve("defaults/letter.txt"), "utf8")
   }

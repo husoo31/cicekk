@@ -18,7 +18,7 @@ RUN mkdir -p /data/content && chown -R node:node /data
 COPY --chown=node:node --from=build /app/.next/standalone ./
 COPY --chown=node:node --from=build /app/.next/static ./.next/static
 COPY --chown=node:node --from=build /app/public ./public
-COPY --chown=node:node --from=build /app/defaults/letter.txt ./defaults/letter.txt
+COPY --chown=node:node --from=build /app/defaults ./defaults
 USER node
 EXPOSE 3000
 HEALTHCHECK --start-period=15s CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

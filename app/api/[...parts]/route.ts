@@ -1,7 +1,7 @@
 import { open } from "node:fs/promises"
 import { Readable } from "node:stream"
 import { access } from "../../../lib/time"
-import { config, file, readLetter } from "../../../lib/content"
+import { config, mediaFile, readLetter } from "../../../lib/content"
 export const dynamic = "force-dynamic"
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -61,11 +61,7 @@ export async function GET(
     const name = music ? c.music : c.photos[Number(photo![1])]?.file
     if (!name) return empty(404)
     const handle = await open(
-      await file(
-        music ? "music" : "photos",
-        name,
-        music ? /\.mp3$/i : /\.(png|jpe?g|webp)$/i,
-      ),
+      await mediaFile(music ? "music" : "photos", name),
       "r",
     )
     const { size } = await handle.stat()
