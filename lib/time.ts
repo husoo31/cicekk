@@ -10,13 +10,24 @@ function timestamp(value: string) {
   return Date.parse(value)
 }
 export function access(now = Date.now()) {
-  const unlock = timestamp(
+  const scheduledUnlock = timestamp(
     process.env.BIRTHDAY_UNLOCK_AT ?? "2026-12-12T00:00:00+03:00",
   )
   const lock = timestamp(
     process.env.BIRTHDAY_LOCK_AT ?? "2026-12-13T00:00:00+03:00",
   )
-  if (lock - unlock !== 86400000) throw Error("Erişim süresi 24 saat olmalı")
+  if (lock - scheduledUnlock !== 86400000)
+    throw Error("Erişim süresi 24 saat olmalı")
+  // Temporary live phone test. Revert this commit to restore the midnight opening.
+  const origin = (process.env.APP_URL ?? "https://hilalimm.dynvel.com").replace(
+    /\/$/,
+    "",
+  )
+  const unlock =
+    origin === "https://hilalimm.dynvel.com" &&
+    scheduledUnlock === Date.parse("2026-12-11T21:00:00Z")
+      ? Date.parse("2026-12-11T11:20:00+03:00")
+      : scheduledUnlock
   return {
     now,
     unlock,
